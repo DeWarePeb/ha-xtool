@@ -152,7 +152,7 @@ Only the entities the model and its connected accessories support are created.
 
 Bluetooth accessories (Smart Air Assist, SafetyPro AP2 / AP2 Max, SafetyPro IF2 / IF2 2.0, Fire Safety Set, …) are devices of their own, connected to the laser, with their own entities: gear, running, filter wear, connection, post-run time, buzzer and so on.
 
-On the **M2** the Fire Safety Set 2 is read from the laser's own accessory list (nothing is sent to it, and it has no firmware update entity).
+On the **M2** the Fire Safety Set 2 and the AP2 Mini are read from the laser's own accessory list (nothing is sent to them, and they have no firmware update entity). The **AP2 Mini** shows Running, Level (1-3) and Automatic mode (on when it follows the laser), as it reports them itself; it cannot be controlled.
 
 The **Fire Safety Set 2** shows Extinguishing (on while it sprays), Gas cylinder, Gas level (0-3, as Studio shows it), the Problem sensors Gas reserve, Extinguisher drive and Cylinder calibration, and Gas remaining (diagnostic, the raw value Studio reads).
 

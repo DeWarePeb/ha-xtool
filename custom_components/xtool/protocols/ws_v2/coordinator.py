@@ -312,6 +312,8 @@ class WSV2Coordinator(XtoolCoordinator):
             definition = by_id.get(entry.get("dev_id"))
             if definition is None or not entry.get("status"):
                 continue
+            if definition.listed_only and not self.model.has_listed_accessories:
+                continue
             fields: dict[str, Any] = {}
             version = (entry.get("version") or {}).get("app_version")
             if version:

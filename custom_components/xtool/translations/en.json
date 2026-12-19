@@ -891,6 +891,15 @@
       "accessory_safetyfireboxpro_gas_remaining": {
         "name": "Gas remaining"
       },
+      "accessory_minipurifier_sn": {
+        "name": "Serial number"
+      },
+      "accessory_minipurifier_version": {
+        "name": "Firmware"
+      },
+      "accessory_minipurifier_level": {
+        "name": "Level"
+      },
       "wifi_ssid": {
         "name": "Wi-Fi network"
       },
@@ -1065,6 +1074,12 @@
       },
       "accessory_safetyfireboxpro_calibration_needed": {
         "name": "Cylinder calibration"
+      },
+      "accessory_minipurifier_running": {
+        "name": "Running"
+      },
+      "accessory_minipurifier_automatic": {
+        "name": "Automatic mode"
       }
     },
     "camera": {

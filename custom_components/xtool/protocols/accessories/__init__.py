@@ -47,6 +47,7 @@ from .fire_extinguisher import (
     SAFETY_FIRE_BOX_PRO,
 )
 from .hot_stamping_pen import HOT_STAMPING_PEN
+from .mini_purifier import MINI_PURIFIER
 from .multi_base import MULTI_FUNCTIONAL_BASE
 from .large_purifier import LARGE_PURIFIER, LARGE_PURIFIER_V3
 from .purifier import PURIFIER
@@ -60,6 +61,7 @@ _ALL_DEFINITIONS: tuple[AccessoryDefinition, ...] = (
     LARGE_PURIFIER,
     LARGE_PURIFIER_V3,
     BACKPACK_PURIFIER,
+    MINI_PURIFIER,
     AIR_PUMP,
     AIR_PUMP_V2,
     DONGLE,

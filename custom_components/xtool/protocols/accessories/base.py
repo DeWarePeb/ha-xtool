@@ -146,6 +146,9 @@ class AccessoryDefinition:
     # when the accessory's entities are built, so they do not stay
     # behind as unavailable.
     retired_entities: tuple[tuple[str, str], ...] = ()
+    # Read only where the laser's own list carries its report
+    # (``has_listed_accessories``): no command for it is known.
+    listed_only: bool = False
 
 
 # ── M-code parser helpers ──────────────────────────────────────────
