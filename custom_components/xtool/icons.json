@@ -41,6 +41,10 @@
         "default": "mdi:fan",
         "state": { "off": "mdi:fan-off" }
       },
+      "accessory_minipurifier_automatic": {
+        "default": "mdi:fan",
+        "state": { "on": "mdi:fan-auto" }
+      },
       "accessory_safetyfireboxpro_spraying": {
         "default": "mdi:fire-extinguisher",
         "state": { "on": "mdi:fire-alert" }
