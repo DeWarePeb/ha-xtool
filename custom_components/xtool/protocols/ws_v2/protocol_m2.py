@@ -208,6 +208,8 @@ class M2WSV2Protocol(WSV2Protocol):
         # with the time they reported before
         self._awaiting_job_time = False
         self._job_time_before: int | None = None
+        # The statistics' singleTime as last read, published or not
+        self._last_single_time: int | None = None
         # (accessory id, M-code report) from the accessory message pushes,
         # until the coordinator applies them
         self.pending_accessory_messages: list[tuple[int, str]] = []
@@ -317,14 +319,24 @@ class M2WSV2Protocol(WSV2Protocol):
 
         single = _to_int(stats.get("singleTime"))
         if single is not None:
-            state.last_job_time_seconds = single
-            self._latest["last_job_time_seconds"] = single
+            running = self._latest.get("status") in (
+                XtoolStatus.PROCESSING, XtoolStatus.PAUSED,
+            )
             if self._awaiting_job_time and single != self._job_time_before:
                 # The laser reports no time while a job runs (Studio counts
                 # it itself); the finished job's time is its own.
+                state.last_job_time_seconds = single
+                self._latest["last_job_time_seconds"] = single
                 state.task_time = single
                 self._latest["task_time"] = single
                 self._awaiting_job_time = False
+            elif running or single == self._last_single_time:
+                state.last_job_time_seconds = single
+                self._latest["last_job_time_seconds"] = single
+            # Else the laser is idle and the time moved: firmware 40.141.015
+            # counts on from the job's start after the job has ended, so
+            # the job's time stays as it was read at its end.
+            self._last_single_time = single
         total = _to_int(stats.get("totalTime"))
         if total is not None:
             state.working_seconds = total
@@ -869,7 +881,7 @@ class M2WSV2Protocol(WSV2Protocol):
             self._awaiting_job_time = False
         elif action == "finish":
             self._awaiting_job_time = True
-            self._job_time_before = self._latest.get("last_job_time_seconds")
+            self._job_time_before = self._last_single_time
         kind = _M2_PROCESS_EVENTS.get(action)
         if kind is not None:
             self._maybe_emit_job_event(
