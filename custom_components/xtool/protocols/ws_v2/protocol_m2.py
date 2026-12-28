@@ -202,6 +202,8 @@ class M2WSV2Protocol(WSV2Protocol):
         else:
             super().__init__(host, port)
         self._m2_poll_counter = 0
+        # Mode names missing from M2_MODE_MAP, each logged once
+        self._unmapped_modes: set[str] = set()
         # After a job, until the statistics report its time (singleTime),
         # with the time they reported before
         self._awaiting_job_time = False
@@ -211,6 +213,25 @@ class M2WSV2Protocol(WSV2Protocol):
         self.pending_accessory_messages: list[tuple[int, str]] = []
 
     # --- Status (overrides base _poll_runtime_status) ----------------------
+
+    def _m2_status(self, mode: Any) -> XtoolStatus | None:
+        """The status for an M2 mode name, or None for one not in the map.
+
+        A mode missing from :data:`M2_MODE_MAP` leaves the status as it
+        was (unknown right after a start). It is logged once per name,
+        so the name can be read from the log and added to the map.
+        """
+        if not isinstance(mode, str) or not mode:
+            return None
+        status = M2_MODE_MAP.get(mode)
+        if status is None:
+            if mode not in self._unmapped_modes:
+                self._unmapped_modes.add(mode)
+                _LOGGER.warning(
+                    "M2 mode %r is not known to this integration; the status "
+                    "is left as it was. Please report this mode name.", mode,
+                )
+        return status
 
     async def _poll_runtime_status(self, state: XtoolDeviceState) -> None:
         """Pull the M2 status snapshot via ``state/sync`` POST.
@@ -231,10 +252,10 @@ class M2WSV2Protocol(WSV2Protocol):
         if isinstance(s, dict):
             cur = s.get("curMode") or {}
             if isinstance(cur, dict):
-                mode = cur.get("mode")
-                if isinstance(mode, str) and mode in M2_MODE_MAP:
-                    state.status = M2_MODE_MAP[mode]
-                    self._latest["status"] = state.status
+                status = self._m2_status(cur.get("mode"))
+                if status is not None:
+                    state.status = status
+                    self._latest["status"] = status
                 task_id = cur.get("taskId")
                 if task_id:
                     state.task_id = str(task_id)
@@ -862,8 +883,9 @@ class M2WSV2Protocol(WSV2Protocol):
             if isinstance(payload, dict):
                 mode = payload.get("mode")
                 self._note_mode(mode)
-                if isinstance(mode, str) and mode in M2_MODE_MAP:
-                    self._latest["status"] = M2_MODE_MAP[mode]
+                status = self._m2_status(mode)
+                if status is not None:
+                    self._latest["status"] = status
                 task_id = payload.get("taskId")
                 if task_id:
                     self._latest["task_id"] = str(task_id)
