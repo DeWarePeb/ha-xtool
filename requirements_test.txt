@@ -4,3 +4,6 @@ pytest-homeassistant-custom-component==0.13.375
 PyTurboJPEG==1.8.3
 av==19.0.0
 numpy==2.3.2
+# habluetooth 10 dropped util.recover_adapter, which the Home Assistant
+# release pinned above still patches in its test fixtures
+habluetooth<10
